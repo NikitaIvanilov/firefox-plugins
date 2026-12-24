@@ -33,7 +33,12 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "{e212ad87-1c76-5657-9dd5-ecdb5615609c}"
+      "id": "{e212ad87-1c76-5657-9dd5-ecdb5615609c}",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }
