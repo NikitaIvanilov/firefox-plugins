@@ -16,7 +16,13 @@ function loadBackgroundUtils() {
   const source = backgroundSource.slice(0, start) + `
     globalThis.__testApi = { resolveLimitGb, sanitizeFilename };
   `;
-  const browser = { runtime: { onMessage: { addListener() {} } } };
+  const event = { addListener() {} };
+  const browser = {
+    runtime: { onMessage: event },
+    downloads: { onChanged: event },
+    tabs: { onRemoved: event },
+    alarms: { onAlarm: event }
+  };
   const context = { Blob, ArrayBuffer, URL, browser };
   vm.runInNewContext(source, context, { filename: "background.js" });
   return context.__testApi;
