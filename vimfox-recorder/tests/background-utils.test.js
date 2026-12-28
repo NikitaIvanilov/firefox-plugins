@@ -33,7 +33,7 @@ test("recording size limit falls back and clamps to supported bounds", () => {
 
 test("download filename removes control characters and forbidden path characters", () => {
   const api = loadBackgroundUtils();
-  assert.equal(api.sanitizeFilename('  ../My:Video? "test"  '), '.._My_Video_ _test_');
+  assert.equal(api.sanitizeFilename('  ../My:Video? "test"  '), "_My_Video_ _test_");
   assert.equal(api.sanitizeFilename(""), "video");
   assert.equal(api.sanitizeFilename("CON"), "_CON");
 });
