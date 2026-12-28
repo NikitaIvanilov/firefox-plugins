@@ -183,11 +183,26 @@ function renderFlow() {
     { key, cap: "запись", on: stage === 2, rec: true },
     { key, cap: "стоп", on: stage === 3, rec: true }
   ];
-  el("flow").innerHTML = steps.map((s, i) =>
-    (i ? '<span class="flow-arrow">→</span>' : "") +
-    '<div class="flow-step' + (s.rec ? " rec" : "") + (s.on ? " on" : "") + '">' +
-    '<span class="flow-key">' + s.key + '</span><span class="flow-cap">' + s.cap + '</span></div>'
-  ).join("");
+  const flow = el("flow");
+  flow.replaceChildren();
+  steps.forEach((step, index) => {
+    if (index) {
+      const arrow = document.createElement("span");
+      arrow.className = "flow-arrow";
+      arrow.textContent = "→";
+      flow.appendChild(arrow);
+    }
+    const item = document.createElement("div");
+    item.className = "flow-step" + (step.rec ? " rec" : "") + (step.on ? " on" : "");
+    const flowKey = document.createElement("span");
+    flowKey.className = "flow-key";
+    flowKey.textContent = step.key;
+    const caption = document.createElement("span");
+    caption.className = "flow-cap";
+    caption.textContent = step.cap;
+    item.append(flowKey, caption);
+    flow.appendChild(item);
+  });
   el("keys-line").textContent = key + " метки/запись · " + keyLabel(hk.cancel) + " отмена" + (hk.enabled ? "" : " · выключено");
 }
 
@@ -201,18 +216,40 @@ function renderHotkeys() {
   renderFlow();
 }
 
+function appendReadoutRow(container, label, value, valueClass) {
+  const row = document.createElement("div");
+  row.appendChild(document.createTextNode(label));
+  if (value !== undefined && value !== null) {
+    const strong = document.createElement("b");
+    strong.textContent = String(value);
+    if (valueClass) strong.className = valueClass;
+    row.appendChild(strong);
+  }
+  container.appendChild(row);
+}
+
 function renderReadout() {
   const info = currentInfo();
   const target = computeVideoBitrate(info);
   const mime = pickMimeType();
   const perMinute = (target + settings.audioKbps * 1000) / 8 * 60 / 1048576;
-  const source = info.known ? "<b>" + info.width + "×" + info.height + "</b> @ " + Math.round(info.frameRate) + " fps" : "оценка для <b>1920×1080</b> @ 30 fps";
-  el("readout").innerHTML =
-    "<div>Источник: " + source + "</div>" +
-    "<div>Целевой битрейт: <b class='" + (target >= 8000000 ? "hi" : "lo") + "'>" + (target / 1000000).toFixed(1) + " Мбит/с</b></div>" +
-    "<div>Контейнер: <b>" + (mime ? shortCodec(mime) + " / Opus" : "не поддерживается") + "</b></div>" +
-    "<div>Расход: ~<b>" + perMinute.toFixed(0) + " МБ/мин</b> · лимит " + settings.limitGb + " ГБ</div>" +
-    (info.known && info.height < 600 ? "<div class='lo'>Источник ниже 600p — подними качество в самом плеере.</div>" : "");
+  const readout = el("readout");
+  readout.replaceChildren();
+
+  const source = info.known
+    ? info.width + "×" + info.height + " @ " + Math.round(info.frameRate) + " fps"
+    : "оценка для 1920×1080 @ 30 fps";
+  appendReadoutRow(readout, "Источник: ", source);
+  appendReadoutRow(readout, "Целевой битрейт: ", (target / 1000000).toFixed(1) + " Мбит/с", target >= 8000000 ? "hi" : "lo");
+  appendReadoutRow(readout, "Контейнер: ", mime ? shortCodec(mime) + " / Opus" : "не поддерживается");
+  appendReadoutRow(readout, "Расход: ~", perMinute.toFixed(0) + " МБ/мин · лимит " + settings.limitGb + " ГБ");
+
+  if (info.known && info.height < 600) {
+    const warning = document.createElement("div");
+    warning.className = "lo";
+    warning.textContent = "Источник ниже 600p — подними качество в самом плеере.";
+    readout.appendChild(warning);
+  }
 }
 
 function renderState() {
