@@ -1,0 +1,12 @@
+{
+  "name": "firefox-plugins",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:vimfox && npm run test:recorder",
+    "test:vimfox": "npm test --prefix vimfox",
+    "test:recorder": "npm test --prefix vimfox-recorder"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
