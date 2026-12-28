@@ -2,7 +2,7 @@
 
 Firefox-расширение: выбирай HTML5-видеоплеер метками в стиле Vimium и записывай его воспроизведение в WebM высокого качества (VP9/VP8 + Opus).
 
-**Только Firefox** (Manifest V3, event page). В Chrome расширение не работает: там используется service worker без DOM и URL.createObjectURL, а Blob нельзя передать через runtime.sendMessage. Минимальная версия Firefox — 128.
+**Только Firefox** (Manifest V3, event page). В Chrome расширение не работает: там используется service worker без DOM и URL.createObjectURL, а Blob нельзя передать через runtime.sendMessage. Минимальная версия: Firefox для компьютеров — 140, Firefox для Android — 142 (требуется поддержка data_collection_permissions).
 
 ## Установка для разработки
 
